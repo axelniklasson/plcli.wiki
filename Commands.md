@@ -1,6 +1,15 @@
 # Commands
 This page contains information about all commands in plcli.
 
+## Global flags
+
+* `--slice SLICE_NAME`: name of slice to use when connecting to PlanetLab
+* `--workers WORKER_COUNT`: number of workers (goroutines) to use
+* `--sudo`: if set, all commands will be run as sudo on nodes
+
+### Example: executing "ls /" on all nodes with all global flags present
+Global flags are used as follows: `plcli --slice customSlice --workers 3 --sudo execute "ls /" all`
+
 ## Init
 `init` creates a file `~/.plcli` that contains four entries that are used by plcli:
 
@@ -30,7 +39,7 @@ Usage: `plcli connect NODE`
 ## Execute
 `execute` helps you execute commands on one, several or all nodes attached to your default slice. If you wish to execute on multiple hosts, then make sure to supply the hostnames as a comma-separated string. Make sure to enclose the command you wish to execute with quotes.
 
-Usage: `plcli execute COMMAND all|HOST|HOST1,HOST2..`
+Usage: `plcli execute COMMAND all|HOSTNAME|HOSTNAME1,HOSTNAME2..`
 
 #### Example: execute command on one node
 `plcli execute "ls /" cse-yellow.cse.chalmers.se`
@@ -127,7 +136,16 @@ No nodes to print!
 // TODO
 
 ## Provision
-// TODO
+`provision`
 
 ## Cleanup
-// TODO
+`cleanup` is used to kill all processes started by your user and wipe your home directory on the given nodes, so use it with care.
+
+Usage: `plcli cleanup all|HOSTNAME|HOSTNAME1,HOSTNAME2..`
+
+#### Example: cleanup on one node
+`plcli cleanup cse-yellow.cse.chalmers.se`
+#### Example: cleanup on multiple nodes
+`plcli cleanup cse-yellow.cse.chalmers.se,cse-white.cse.chalmers.se`
+#### Example: cleanup on all nodes attached to slice
+`plcli execute cleanup all`
