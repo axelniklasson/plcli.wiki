@@ -1,6 +1,8 @@
 # Commands
 This page contains information about all commands in plcli.
 
+Usage: `plcli [global_flags] command [command_flags] arguments..`
+
 ## Global flags
 
 * `--slice SLICE_NAME`: name of slice to use when connecting to PlanetLab
@@ -39,7 +41,7 @@ Usage: `plcli connect NODE`
 ## Execute
 `execute` helps you execute commands on one, several or all nodes attached to your default slice. If you wish to execute on multiple hosts, then make sure to supply the hostnames as a comma-separated string. Make sure to enclose the command you wish to execute with quotes.
 
-Usage: `plcli execute COMMAND all|HOSTNAME|HOSTNAME1,HOSTNAME2..`
+Usage: `plcli execute COMMAND all|HOSTNAME|HOSTNAME1,HOSTNAME2...`
 
 #### Example: execute command on one node
 `plcli execute "ls /" cse-yellow.cse.chalmers.se`
@@ -100,7 +102,10 @@ $ plcli list-nodes
 ## Health check
 `health-check` performs a health check on all nodes attached to your slice through the [bundled health check script](https://github.com/axelniklasson/plcli/blob/master/lib/scripts/healthcheck.sh). It essentially checks for internet access and opens a port and makes sure that it is possible to connect to the node on that port.
 
-Usage: `plcli health-check`
+Usage: `plcli health-check [--remove-faulty]`
+
+### Flags
+* `--remove-faulty`: if set, all unhealthy nodes are removed from slice
 
 ```
 $ plcli health-check
@@ -130,18 +135,58 @@ No nodes to print!
 ```
 
 ## Discover healthy
-// TODO
+`discover-healthy` attaches all nodes on PlanetLab to your slice, waits for 20 minutes to make sure that all nodes know that they are attached to your slice and then performs a health check on all these nodes The results are written to a file `nodes.txt` in the same directory.
+
+Usage: `plcli discover-healthy [--attach-to-slice]`
+
+### Flags
+* `--attach-to-slice`: if set, all healthy nodes are attached to slice
+
+#### Example: finding healthy nodes and attaching them to the slice
+`plcli discover-healthy --attach-to-slice`
 
 ## Deploy
-// TODO
+`deploy` is used to deploy an application residing in a public git repository to a given amount of nodes.
+
+Usage: `plcli deploy [flags] GIT_URL`
+
+### Flags
+* `--node-count NODE_COUNT`: the amount of nodes to deploy application to
+* `--skip-healthcheck`: if set, no health check is carried out on nodes before deployment
+* `--scale COUNT`: number of app instances to launch on each node
+* `--git-branch BRANCH`: what git branch to deploy
+* `--app-path PATH`: where the app should be stored on a node during deployment
+* `--prometheus-sd-path PATH`: if set, plcli will generate sd.json for prometheus and write to supplied path
+* `--node-exporter`: if set, node-exporter will be installed and launched on port 2100 on each node
+* `--shuffle-nodes`: if set, nodes will be shuffled prior to deployment
+* `--skip-write-hosts-file`: if set, no file called hosts_deployment.txt will be written to current directory
+* `--blacklist HOSTS`: comma-separated string of hostnames (`HOSTNAME1,HOSTNAME2...`) to blacklist (not use) in the deployment
+* `--env ENV_VARS`: string of env vars (`VAR1=VAL1,VAR2=VAL2,...`) to use in deployment
+
+#### Example: deploying an application to six nodes without any extra flags
+`plcli deploy --node-count 6 https://github.com/axelniklasson/self-stabilizing-uniform-reliable-broadcast.git`
+
+#### Example: deploying an application to six nodes with all flags
+`plcli deploy --node-count 6 --skip-healthcheck --scale 1 --git-branch master --app-path /app --prometheus-sd-path ./prom/sd.json --node-exporter --shuffle-nodes --skip-write-hosts-file --blacklist cse-yellow.cse.chalmers.se,cse-white.cse.chalmers.se --env APP_ENV=planetlab https://github.com/axelniklasson/self-stabilizing-uniform-reliable-broadcast.git`
 
 ## Provision
-`provision`
+`provision` is used to provision nodes, which essentially means to transfer a script and run it on all nodes. This script should ideally contain code for installing software needed to run your applications etc.
+
+Usage: `plcli provision PATH_TO_SCRIPT all|HOSTNAME|HOSTNAME1,HOSTNAME2...`
+
+#### Example: provisioning one node using a provision script in same directory
+`plcli provision ./provision.sh cse-yellow.cse.chalmers.se`
+
+#### Example: provisioning two nodes using a provision script in same directory
+`plcli provision ./provision.sh cse-yellow.cse.chalmers.se,cse-white.cse.chalmers.se`
+
+#### Example: provisioning all nodes attached to slice using a provision script in same directory
+`plcli provision ./provision.sh all`
 
 ## Cleanup
 `cleanup` is used to kill all processes started by your user and wipe your home directory on the given nodes, so use it with care.
 
-Usage: `plcli cleanup all|HOSTNAME|HOSTNAME1,HOSTNAME2..`
+Usage: `plcli cleanup all|HOSTNAME|HOSTNAME1,HOSTNAME2...`
 
 #### Example: cleanup on one node
 `plcli cleanup cse-yellow.cse.chalmers.se`
