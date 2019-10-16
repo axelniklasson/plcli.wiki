@@ -89,6 +89,36 @@ $ plcli list-nodes
 2019/10/16 13:45:48 IDs of nodes attached to slice chalmersple_2018_10_29: [7 22 36 76 91 166 220 288 2603 2607 2644 2667 14784 16111]
 ```
 ## Health check
+`health-check` performs a health check on all nodes attached to your slice through the [bundled health check script](https://github.com/axelniklasson/plcli/blob/master/lib/scripts/healthcheck.sh). It essentially checks for internet access and opens a port and makes sure that it is possible to connect to the node on that port.
+
+Usage: `plcli health-check`
+
+```
+$ plcli health-check
+
+...
+
+2019/10/16 13:47:26 Found 14 healthy and 0 faulty nodes!
+
+### Healthy nodes ###
+planetlab-1.ida.liu.se [91]
+cse-yellow.cse.chalmers.se [2667]
+pl1.prakinf.tu-ilmenau.de [7]
+kulcha.mimuw.edu.pl [2644]
+planetlab1.informatik.uni-goettingen.de [220]
+planetlab-2.ing.unimo.it [22]
+icnalplabs1.epfl.ch [16111]
+planetlab2.xeno.cl.cam.ac.uk [166]
+ple43.planet-lab.eu [2607]
+ple41.planet-lab.eu [2603]
+planetlab1.u-strasbg.fr [76]
+planetlab1.upm.ro [36]
+planetlab2.upm.ro [288]
+mars.planetlab.haw-hamburg.de [14784]
+
+### Faulty nodes ###
+No nodes to print!
+```
 
 ## Discover healthy
 
