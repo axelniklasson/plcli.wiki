@@ -1,7 +1,7 @@
 # Tutorial: deploying your first application
 There are two things that you need to do in order to be able to deploy an application to PlanetLab using plcli:
 
-1. Make sure that there are healthy nodes attached to your slice
+1. Make sure that there are healthy nodes with all the needed software attached to your slice
 2. Add a `.plcli.yml` file to the root of your *public* git repository
 
 ## Adding a `.plcli.yml` file to your repository
@@ -32,4 +32,4 @@ launch_cmds:
 ```
 
 ## Actually deploying the application
-// TODO
+See the [documentation](https://github.com/axelniklasson/plcli/wiki/Commands#deploy) for the `deploy` command!
