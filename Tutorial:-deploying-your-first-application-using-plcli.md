@@ -1,2 +1,25 @@
 # Tutorial: deploying your first application
-// TODO
+There are two things that you need to do in order to be able to deploy an application to PlanetLab using plcli:
+
+1. Make sure that there are healthy nodes attached to your slice
+2. Add a `.plcli.yml` file to the root of your *public* git repository
+
+## Adding a `.plcli.yml` file to your repository
+
+Below you can find a sample file from the [demo app](https://github.com/axelniklasson/plcli-demo-app):
+```yml
+# .plcli.yml
+
+bootstrap_cmds:
+  - /usr/local/bin/python3.7 -m venv env
+  - . ./env/bin/activate
+  - pip install --upgrade pip  
+  - pip install -r requirements.txt 
+  - deactivate
+env:
+  FLASK_APP: app.py
+  PORT: 8080
+launch_cmds:
+  - . ./env/bin/activate
+  - flask run --host=0.0.0.0 --port=$(($PORT + $PLCLI_INSTANCE_ID))
+```
